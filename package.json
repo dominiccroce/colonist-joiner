@@ -1,0 +1,14 @@
+{
+  "name": "colonist-joiner",
+  "version": "1.0.0",
+  "description": "Chrome extension dev tooling for Colonist Auto-Joiner",
+  "scripts": {
+    "watch": "node watch.js",
+    "chrome": "open -a 'Google Chrome' --args --remote-debugging-port=9222",
+    "dev": "npm run chrome && npm run watch"
+  },
+  "devDependencies": {
+    "chokidar": "^3.6.0",
+    "chrome-remote-interface": "^0.33.2"
+  }
+}

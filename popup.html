@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Colonist Auto-Joiner</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+
+    :root {
+      --bg: #0b1627;
+      --surface: #102040;
+      --border: #1e3a5c;
+      --accent: #f0a500;
+      --accent2: #e85d04;
+      --green: #3fb950;
+      --red: #f85149;
+      --text: #ddeaf7;
+      --muted: #6a92b0;
+      --radius: 8px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      width: 340px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Syne', sans-serif;
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #071220 0%, #0f2744 50%, #071220 100%);
+      border-bottom: 1px solid #1e3a5c;
+      padding: 14px 16px 12px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .header::before {
+      content: '';
+      position: absolute;
+      top: -20px; right: -20px;
+      width: 80px; height: 80px;
+      background: radial-gradient(circle, rgba(43,91,168,0.35) 0%, transparent 70%);
+      border-radius: 50%;
+    }
+
+    .header-title {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .header-title .icon { font-size: 18px; }
+
+    .header-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .body { padding: 14px 16px; display: flex; flex-direction: column; gap: 14px; }
+
+    /* Toggle */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+    }
+
+    .toggle-label {
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .status-dot {
+      display: inline-block;
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      margin-right: 6px;
+      background: var(--muted);
+      transition: background 0.3s;
+    }
+
+    .status-dot.on { background: var(--green); box-shadow: 0 0 6px var(--green); animation: pulse 2s infinite; }
+    .status-dot.off { background: var(--red); }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    .toggle {
+      position: relative;
+      width: 44px; height: 24px;
+    }
+
+    .toggle input { opacity: 0; width: 0; height: 0; }
+
+    .slider {
+      position: absolute; inset: 0;
+      background: #30363d;
+      border-radius: 24px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .slider:before {
+      content: '';
+      position: absolute;
+      height: 18px; width: 18px;
+      left: 3px; top: 3px;
+      background: white;
+      border-radius: 50%;
+      transition: 0.3s;
+    }
+
+    input:checked + .slider { background: var(--accent); }
+    input:checked + .slider:before { transform: translateX(20px); }
+
+    /* Section label */
+    .section-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: -6px;
+    }
+
+    /* Chips */
+    .filter-area {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 4px 10px 4px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      animation: chipIn 0.2s ease;
+    }
+
+    @keyframes chipIn {
+      from { transform: scale(0.8); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .chip.highlight {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .chip.highlight-blue {
+      border-color: #58a6ff;
+      color: #58a6ff;
+    }
+
+    .chip-remove {
+      background: none;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 14px;
+      line-height: 1;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      transition: color 0.2s;
+    }
+
+    .chip-remove:hover { color: var(--red); }
+
+    .add-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    select, input[type="text"], input[type="number"] {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text);
+      font-family: 'Syne', sans-serif;
+      font-size: 12px;
+      padding: 7px 10px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    select:focus, input:focus { border-color: var(--accent); }
+
+    ::placeholder { color: var(--muted); opacity: 1; }
+
+    select { flex: 1; cursor: pointer; }
+
+    .btn {
+      background: var(--accent);
+      border: none;
+      border-radius: var(--radius);
+      color: #000;
+      font-family: 'Syne', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 12px;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+      white-space: nowrap;
+    }
+
+    .btn:hover { background: #ffc233; }
+    .btn:active { transform: scale(0.97); }
+
+    .btn-sm {
+      font-size: 11px;
+      padding: 5px 10px;
+    }
+
+    .custom-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    .custom-row input { flex: 1; }
+
+    /* Options */
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .option-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 8px 10px;
+    }
+
+    .option-box label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .option-box input[type="number"] {
+      width: 100%;
+      padding: 4px 8px;
+    }
+
+    /* Only open toggle row */
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 8px 12px;
+      cursor: pointer;
+    }
+
+    .check-row input[type="checkbox"] {
+      accent-color: var(--accent);
+      width: 14px; height: 14px;
+      cursor: pointer;
+    }
+
+    .check-row span {
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    /* Status log */
+    .log-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 8px 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: var(--muted);
+      min-height: 30px;
+      line-height: 1.5;
+    }
+
+    .log-box .log-text { color: var(--green); }
+
+    /* Save button */
+    .save-btn {
+      width: 100%;
+      padding: 10px;
+      font-size: 13px;
+      letter-spacing: 0.05em;
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+      color: #000;
+    }
+
+    .save-btn:hover {
+      background: linear-gradient(135deg, #ffc233 0%, #ff7c35 100%);
+    }
+
+    .no-page-notice {
+      background: #0a1e38;
+      border: 1px solid var(--accent2);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      font-size: 11px;
+      color: var(--accent);
+      text-align: center;
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 0 -16px;
+    }
+
+    .hint {
+      font-size: 10px;
+      color: var(--muted);
+      font-family: 'JetBrains Mono', monospace;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="header-title">
+      <span class="icon">🏰</span>
+      Colonist Auto-Joiner
+    </div>
+    <div class="header-sub">room scanner & auto-clicker</div>
+  </div>
+
+  <div class="body">
+    <div id="no-page-notice" class="no-page-notice" style="display:none;">
+      ⚠️ Open colonist.io to activate the scanner
+    </div>
+
+    <!-- On/Off toggle -->
+    <div class="toggle-row">
+      <div class="toggle-label">
+        <span class="status-dot" id="statusDot"></span>
+        <span id="statusText">Inactive</span>
+      </div>
+      <label class="toggle">
+        <input type="checkbox" id="enabledToggle"/>
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    <!-- Game types -->
+    <div class="filter-area">
+      <div class="section-label">Game Types to Join</div>
+
+      <div class="chips" id="gameTypeChips"></div>
+
+      <div class="add-row">
+        <select id="presetSelect">
+          <option value="">— preset —</option>
+          <option value="Cities & Knights">Cities &amp; Knights</option>
+          <option value="C&K 5-6P">C&amp;K 5-6P</option>
+          <option value="Seafarers + C&K">Seafarers + C&amp;K</option>
+          <option value="Seafarers + C&K 5-6P">Seafarers + C&amp;K 5-6P</option>
+          <option value="Base Game">Base Game</option>
+          <option value="Seafarers">Seafarers</option>
+          <option value="Traders & Barbarians">Traders &amp; Barbarians</option>
+        </select>
+        <button class="btn btn-sm" id="addPresetBtn">Add</button>
+      </div>
+
+      <div class="custom-row">
+        <input type="text" id="customTypeInput" placeholder="Custom keyword…" />
+        <button class="btn btn-sm" id="addCustomTypeBtn">Add</button>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- Map filter -->
+    <div class="filter-area">
+      <div class="section-label">Maps <span class="hint">(empty = any)</span></div>
+
+      <div class="chips" id="mapChips"></div>
+
+      <div class="add-row">
+        <select id="mapPresetSelect">
+          <option value="">— select map —</option>
+        </select>
+        <button class="btn btn-sm" id="addMapPresetBtn">Add</button>
+        <button class="btn btn-sm" id="addAllMapsBtn" title="Add all maps for selected game types">All</button>
+      </div>
+
+      <div class="custom-row">
+        <input type="text" id="customMapInput" placeholder="Custom map name…" />
+        <button class="btn btn-sm" id="addCustomMapBtn">Add</button>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- Player filters -->
+    <div>
+      <div class="section-label" style="margin-bottom:8px;">Player Filters</div>
+      <div class="options-grid">
+        <div class="option-box">
+          <label>Min Capacity</label>
+          <input type="number" id="minPlayersInput" min="1" max="12" step="1" placeholder="any"/>
+        </div>
+        <div class="option-box">
+          <label>Max Capacity</label>
+          <input type="number" id="maxPlayersInput" min="1" max="12" step="1" placeholder="any"/>
+        </div>
+        <div class="option-box">
+          <label>Min Joined</label>
+          <input type="number" id="currentMinInput" min="1" max="12" step="1" placeholder="any"/>
+        </div>
+        <div class="option-box">
+          <label>Max Joined</label>
+          <input type="number" id="currentMaxInput" min="1" max="12" step="1" placeholder="any"/>
+        </div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- Options -->
+    <div>
+      <div class="section-label" style="margin-bottom:8px;">Options</div>
+      <label class="check-row">
+        <input type="checkbox" id="onlyOpenCheck" checked/>
+        <span>Only join open (non-full) rooms</span>
+      </label>
+    </div>
+
+    <div class="options-grid">
+      <div class="option-box">
+        <label>Scan Interval (ms)</label>
+        <input type="number" id="intervalInput" min="500" max="10000" step="100" value="1500"/>
+      </div>
+      <div class="option-box">
+        <label>Click Delay (ms)</label>
+        <input type="number" id="delayInput" min="0" max="3000" step="100" value="300"/>
+      </div>
+    </div>
+
+    <!-- Status log -->
+    <div>
+      <div class="section-label" style="margin-bottom:6px;">Status</div>
+      <div class="log-box">
+        <span class="log-text" id="logText">Waiting…</span>
+      </div>
+    </div>
+
+    <button class="btn save-btn" id="saveBtn">💾 Save &amp; Apply</button>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
