@@ -1,9 +1,9 @@
 {
   "manifest_version": 3,
   "name": "Colonist.io Auto-Joiner",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Automatically joins your preferred game type on colonist.io",
-  "permissions": ["activeTab", "storage", "scripting"],
+  "permissions": ["activeTab", "storage", "scripting", "action"],
   "host_permissions": ["https://colonist.io/*"],
   "action": {
     "default_popup": "popup.html",
